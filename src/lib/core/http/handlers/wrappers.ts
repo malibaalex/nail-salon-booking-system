@@ -1,37 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { respond } from "./respond";
+import type { NextRequest, NextResponse } from "next/server";
+import { respond } from "../respond";
 
 export type Handler = (
   req: NextRequest,
   ctx: { params: Promise<Record<string, string>> },
 ) => Promise<NextResponse>;
-type Kind = "body" | "params" | "query";
 
-const validated = new WeakMap<NextRequest, Partial<Record<Kind, unknown>>>();
-
-export const getValidated = <T extends z.ZodType>(
-  req: NextRequest,
-  kind: Kind,
-) => validated.get(req)?.[kind] as z.infer<T>;
-
-const validating =
-  <T extends z.ZodType>(
-    kind: Kind,
-    schema: T,
-    read: (...a: Parameters<Handler>) => unknown,
-    handler: Handler,
-  ): Handler =>
+export const withErrorHandling =
+  (handler: Handler): Handler =>
   async (req, ctx) => {
-    const parsed = schema.safeParse(await read(req, ctx));
-    if (!parsed.success) {
-      const message = parsed.error.issues
-        .map((i) => `${i.path.join(".")}: ${i.message}`)
-        .join("; ");
-      return respond("BAD_REQUEST", { message });
+    try {
+      return await handler(req, ctx);
+    } catch (error) {
+      console.error(`[${req.method} ${req.nextUrl.pathname}]`, error);
+      return respond("SERVER_ERROR");
     }
-    validated.set(req, { ...validated.get(req), [kind]: parsed.data });
-    return handler(req, ctx);
   };
 
 const isLimited = (
@@ -45,42 +28,6 @@ const isLimited = (
   hits.set(key, [...recent, now]);
   return recent.length >= max;
 };
-
-export const withErrorHandling =
-  (handler: Handler): Handler =>
-  async (req, ctx) => {
-    try {
-      return await handler(req, ctx);
-    } catch (error) {
-      console.error(`[${req.method} ${req.nextUrl.pathname}]`, error);
-      return respond("SERVER_ERROR");
-    }
-  };
-
-export const withBodyValidation =
-  <T extends z.ZodType>(schema: T) =>
-  (handler: Handler) =>
-    validating(
-      "body",
-      schema,
-      (req) => req.json().catch(() => undefined),
-      handler,
-    );
-
-export const withParamValidation =
-  <T extends z.ZodType>(schema: T) =>
-  (handler: Handler) =>
-    validating("params", schema, (_req, ctx) => ctx.params, handler);
-
-export const withQueryValidation =
-  <T extends z.ZodType>(schema: T) =>
-  (handler: Handler) =>
-    validating(
-      "query",
-      schema,
-      (req) => Object.fromEntries(req.nextUrl.searchParams),
-      handler,
-    );
 
 export const withRateLimit =
   ({ max = 60, windowMs = 60_000 }: { max?: number; windowMs?: number } = {}) =>
