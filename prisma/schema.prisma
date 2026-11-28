@@ -11,3 +11,87 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum AppointmentStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  passwordHash String
+  fullName     String
+  isActive     Boolean @default(true)
+
+  appointmentsDecided Appointment[]  @relation("AppointmentDecidedBy")
+  refreshTokens       RefreshToken[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model RefreshToken {
+  id        String @id @default(cuid())
+  tokenHash String @unique
+  userId    String
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Service {
+  id              String  @id @default(cuid())
+  name            String
+  description     String?
+  price           Decimal @db.Decimal(10, 2)
+  currencyCode    String  @db.Char(3)
+  durationMinutes Int
+  isActive        Boolean @default(true)
+
+  appointments Appointment[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model Appointment {
+  id String @id @default(cuid())
+
+  customerName  String
+  customerEmail String?
+  customerPhone String?
+
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  serviceNameSnapshot     String
+  servicePriceSnapshot    Decimal @db.Decimal(10, 2)
+  serviceCurrencySnapshot String  @db.Char(3)
+  serviceDurationSnapshot Int
+
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt   DateTime @db.Timestamptz(3)
+
+  status AppointmentStatus @default(PENDING)
+
+  decidedById String?
+  decidedBy   User?   @relation("AppointmentDecidedBy", fields: [decidedById], references: [id], onDelete: Restrict)
+
+  decisionAt DateTime? @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([serviceId])
+  @@index([status])
+  @@index([startsAt, endsAt])
+  @@index([decidedById])
+}
