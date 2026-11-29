@@ -1,6 +1,6 @@
-import { z } from "zod";
+import { z } from "zod"
 
-const tokenHash = z.string().min(1);
+const tokenHash = z.string().min(1)
 
 export const RefreshTokenSchema = {
   Save: z.object({
@@ -14,4 +14,4 @@ export const RefreshTokenSchema = {
   }),
 
   Revoke: z.object({ tokenHash }),
-};
+}

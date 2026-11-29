@@ -1,5 +1,5 @@
-import type { Prisma, RefreshToken } from "@/generated/prisma/client.js";
-import { BaseService } from "../../system/base-service";
+import type { Prisma, RefreshToken } from "@/generated/prisma/client.js"
+import { BaseService } from "../../system/base-service"
 
 class RevokeRefreshTokenService extends BaseService<
   RefreshToken["tokenHash"],
@@ -10,8 +10,8 @@ class RevokeRefreshTokenService extends BaseService<
   ): Promise<Prisma.BatchPayload> {
     return await this.database.refreshToken.deleteMany({
       where: { tokenHash },
-    });
+    })
   }
 }
 
-export default RevokeRefreshTokenService;
+export default RevokeRefreshTokenService

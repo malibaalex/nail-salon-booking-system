@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod"
 
 export const AuthSchema = {
   SignIn: z.object({
@@ -7,4 +7,4 @@ export const AuthSchema = {
   }),
 
   Token: z.object({ refreshToken: z.string().min(1).optional() }),
-};
+}

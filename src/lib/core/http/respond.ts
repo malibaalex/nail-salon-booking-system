@@ -1,17 +1,17 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from "next/server"
 import {
   HTTP_MSG,
   HTTP_STATUS,
   ResponseKey,
-} from "../utils/shared/constant/http";
+} from "../utils/shared/constant/http"
 
-type Options = { message?: string; data?: unknown };
+type Options = { message?: string; data?: unknown }
 
 export const respond = (
   key: ResponseKey,
   options: Options = {},
 ): NextResponse => {
-  const status = HTTP_STATUS[key];
+  const status = HTTP_STATUS[key]
   return NextResponse.json(
     {
       status,
@@ -20,5 +20,5 @@ export const respond = (
       data: options.data ?? null,
     },
     { status },
-  );
-};
+  )
+}

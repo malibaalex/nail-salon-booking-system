@@ -1,11 +1,11 @@
-import { z } from "zod";
+import { z } from "zod"
 
 const fields = {
   email: z.email(),
   fullName: z.string().trim().min(2),
   password: z.string().min(8),
   isActive: z.boolean(),
-};
+}
 
 export const UserSchema = {
   //   Create:
@@ -33,4 +33,4 @@ export const UserSchema = {
       message: "New password must be different",
       path: ["newPassword"],
     }),
-};
+}

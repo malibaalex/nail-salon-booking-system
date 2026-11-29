@@ -1,4 +1,4 @@
-import Services from "@/lib/database/services";
+import Services from "@/lib/database/services"
 
-export type UserStore = typeof Services.User;
-export type RefreshTokenStore = typeof Services.RefreshToken;
+export type UserStore = typeof Services.User
+export type RefreshTokenStore = typeof Services.RefreshToken

@@ -1,12 +1,12 @@
-import { type Prisma, type RefreshToken } from "@/generated/prisma/client.js";
-import { BaseService } from "../../system/base-service";
+import { type Prisma, type RefreshToken } from "@/generated/prisma/client.js"
+import { BaseService } from "../../system/base-service"
 
 type SaveRefreshTokenInput = Pick<
   Prisma.RefreshTokenUncheckedCreateInput,
   "userId" | "expiresAt"
 > & {
-  token: string;
-};
+  token: string
+}
 
 class SaveRefreshTokenService extends BaseService<
   SaveRefreshTokenInput,
@@ -21,8 +21,8 @@ class SaveRefreshTokenService extends BaseService<
         userId: data.userId,
         expiresAt: data.expiresAt,
       },
-    });
+    })
   }
 }
 
-export default SaveRefreshTokenService;
+export default SaveRefreshTokenService

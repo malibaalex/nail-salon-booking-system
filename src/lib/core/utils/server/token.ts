@@ -1,20 +1,20 @@
-import { JWTPayload, jwtVerify, SignJWT } from "jose";
-import { AccessPayload, RefreshPayload } from "../../../types/user";
-import { env } from "../env/server";
+import { JWTPayload, jwtVerify, SignJWT } from "jose"
+import { AccessPayload, RefreshPayload } from "../../../types/user"
+import { env } from "../env/server"
 
-const ALG = "HS256";
-const encoder = new TextEncoder();
+const ALG = "HS256"
+const encoder = new TextEncoder()
 
 export type ExtractResult = {
-  token: string;
-  source: "cookie" | "header";
-};
+  token: string
+  source: "cookie" | "header"
+}
 
 // Minimal request shape: works with NextRequest and the standard Request
 type RequestLike = {
-  headers: Headers;
-  cookies?: { get: (name: string) => { value: string } | undefined };
-};
+  headers: Headers
+  cookies?: { get: (name: string) => { value: string } | undefined }
+}
 
 const sign = (
   payload: JWTPayload,
@@ -25,50 +25,45 @@ const sign = (
   const jwt = new SignJWT(payload)
     .setProtectedHeader({ alg: ALG })
     .setIssuedAt()
-    .setExpirationTime(`${expiresInSeconds}`);
+    .setExpirationTime(`${expiresInSeconds}`)
 
-  if (jti) jwt.setJti(jti);
+  if (jti) jwt.setJti(jti)
 
-  return jwt.sign(encoder.encode(secret));
-};
+  return jwt.sign(encoder.encode(secret))
+}
 
 const verify = async <T extends JWTPayload>(token: string, secret: string) => {
   try {
     const { payload } = await jwtVerify(token, encoder.encode(secret), {
       algorithms: [ALG], // pin the algorithm
-    });
+    })
 
-    return payload as T;
+    return payload as T
   } catch {
-    return null;
+    return null
   }
-};
+}
 
 // Access token
 /** Signs a short-lived JWT access token. */
 const signAccess = (payload: AccessPayload): Promise<string> =>
-  sign(
-    payload,
-    env.JWT_ACCESS_SECRET_KEY,
-    env.JWT_ACCESS_SECRET_KEY_EXPIRES_IN,
-  );
+  sign(payload, env.JWT_ACCESS_SECRET_KEY, env.JWT_ACCESS_SECRET_KEY_EXPIRES_IN)
 
 /** Verifies a JWT access token and returns its payload.  */
-const verifyAccess = (token: string) =>
-  verify(token, env.JWT_ACCESS_SECRET_KEY);
+const verifyAccess = (token: string) => verify(token, env.JWT_ACCESS_SECRET_KEY)
 
 /** Extracts the access token from a request (cookie first, then Bearer header). */
 const extractAccess = (req: RequestLike): ExtractResult | null => {
-  const fromCookie = req.cookies?.get("access_token")?.value;
-  if (fromCookie) return { token: fromCookie, source: "cookie" };
+  const fromCookie = req.cookies?.get("access_token")?.value
+  if (fromCookie) return { token: fromCookie, source: "cookie" }
 
-  const authorization = req.headers.get("authorization") ?? "";
+  const authorization = req.headers.get("authorization") ?? ""
   if (authorization.startsWith("Bearer ")) {
-    return { token: authorization.slice(7), source: "header" };
+    return { token: authorization.slice(7), source: "header" }
   }
 
-  return null;
-};
+  return null
+}
 
 // Refresh token
 /** Signs a long-lived JWT refresh token with a unique `jti` for rotation. */
@@ -78,23 +73,23 @@ const signRefresh = (payload: RefreshPayload): Promise<string> =>
     env.JWT_REFRESH_SECRET_KEY,
     env.JWT_REFRESH_SECRET_KEY_EXPIRES_IN,
     crypto.randomUUID(),
-  );
+  )
 
 /** Verifies a JWT refresh token and returns its payload.  */
 const verifyRefresh = (token: string) =>
-  verify(token, env.JWT_REFRESH_SECRET_KEY);
+  verify(token, env.JWT_REFRESH_SECRET_KEY)
 
 /** Reads the refresh token from the cookie. */
 const extractRefresh = (req: RequestLike): string | null =>
-  req.cookies?.get("refresh_token")?.value ?? null;
+  req.cookies?.get("refresh_token")?.value ?? null
 
 /** SHA-256 hex of a refresh token for DB storage (Web Crypto, so it's Edge-safe). */
 const hashRefresh = async (token: string): Promise<string> => {
-  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(token));
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(token))
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-};
+    .join("")
+}
 
 export {
   signAccess,
@@ -104,4 +99,4 @@ export {
   verifyRefresh,
   extractRefresh,
   hashRefresh,
-};
+}
