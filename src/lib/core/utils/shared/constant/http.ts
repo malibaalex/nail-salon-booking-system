@@ -9,7 +9,7 @@ const HTTP_STATUS = {
   CONFLICT: 409,
   TOO_MANY_REQUESTS: 429,
   SERVER_ERROR: 500,
-} as const;
+} as const
 
 const HTTP_MSG = {
   SUCCESS: "success",
@@ -27,8 +27,8 @@ const HTTP_MSG = {
   INVALID_ROUTE: "invalid route",
   INVALID_METHOD: "invalid method",
   ALREADY_EXISTS: "already exists",
-} as const;
+} as const
 
-type ResponseKey = keyof typeof HTTP_STATUS & keyof typeof HTTP_MSG;
+type ResponseKey = keyof typeof HTTP_STATUS & keyof typeof HTTP_MSG
 
-export { HTTP_STATUS, HTTP_MSG, type ResponseKey };
+export { HTTP_STATUS, HTTP_MSG, type ResponseKey }
