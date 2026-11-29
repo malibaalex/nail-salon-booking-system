@@ -1,5 +1,6 @@
 import type { NextRequest, NextResponse } from "next/server";
 import { respond } from "../respond";
+import { logger } from "../../utils/server";
 
 export type Handler = (
   req: NextRequest,
@@ -12,7 +13,14 @@ export const withErrorHandling =
     try {
       return await handler(req, ctx);
     } catch (error) {
-      console.error(`[${req.method} ${req.nextUrl.pathname}]`, error);
+      logger.error(
+        {
+          err: error, // Pino's default serializer extracts stack, message, and type from 'err'
+          method: req.method,
+          path: req.nextUrl.pathname,
+        },
+        `[${req.method} ${req.nextUrl.pathname}] Request failed`,
+      );
       return respond("SERVER_ERROR");
     }
   };

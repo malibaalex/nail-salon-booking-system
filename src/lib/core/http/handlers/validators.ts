@@ -7,6 +7,8 @@ type Kind = "body" | "params" | "query";
 
 const validated = new WeakMap<NextRequest, Partial<Record<Kind, unknown>>>();
 
+export const createValidator = <T extends z.ZodType>(schema: T) => ({ schema });
+
 export const getValidated = <T extends z.ZodType>(
   req: NextRequest,
   kind: Kind,
