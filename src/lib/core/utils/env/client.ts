@@ -1,11 +1,19 @@
-import "server-only"
 import { z } from "zod"
 
 const envSchema = z.object({
   NEXT_PUBLIC_API_URL: z.url(),
+  // Add future client vars here:
+  // NEXT_PUBLIC_APP_NAME: z.string().min(1),
 })
 
-const parsed = envSchema.safeParse(process.env)
+// TypeScript forces every key in envSchema to be mapped here
+const runtimeEnv: Record<keyof z.input<typeof envSchema>, string | undefined> =
+  {
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    // NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
+  }
+
+const parsed = envSchema.safeParse(runtimeEnv)
 
 if (!parsed.success) {
   console.error(
@@ -15,10 +23,5 @@ if (!parsed.success) {
   throw new Error("Invalid environment variables")
 }
 
-/**
- * Validated and strictly typed server environment.
- * Import this instead of reading process.env anywhere in the backend.
- */
 export const env = parsed.data
-
 export type Env = z.infer<typeof envSchema>

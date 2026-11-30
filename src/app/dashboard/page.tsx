@@ -1,0 +1,95 @@
+"use client"
+
+import { type ReactNode, useEffect } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useAuth } from "@/lib/context/api"
+import { Asterisk, Grid } from "@/components/ui/icons"
+import ThemeToggle from "@/components/ui/theme-toggle"
+
+const initials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("")
+
+const DashboardLayout = ({ children }: { children: ReactNode }) => {
+  const { admin, initialized } = useAuth()
+  const router = useRouter()
+
+  useEffect(() => {
+    if (initialized && !admin) {
+      router.replace("/auth/login")
+    }
+  }, [initialized, admin, router])
+
+  if (!initialized || !admin) {
+    return (
+      <div className="grid h-dvh max-h-dvh place-items-center overflow-hidden bg-background text-sm text-subtle">
+        Loading…
+      </div>
+    )
+  }
+
+  return (
+    <div className="grid min-h-dvh bg-background text-foreground md:h-dvh md:max-h-dvh md:grid-cols-[240px_minmax(0,1fr)] md:overflow-hidden">
+      <aside className="flex flex-wrap items-center gap-3 border-b border-line bg-surface p-3 md:h-full md:flex-col md:flex-nowrap md:items-stretch md:gap-6 md:border-r md:border-b-0 md:px-4 md:py-5">
+        <div className="flex items-center gap-2 px-2 text-sm font-semibold text-foreground">
+          <Asterisk size={22} className="shrink-0 text-primary" />
+          <span className="truncate">Admin console</span>
+        </div>
+
+        <nav aria-label="Main" className="flex gap-1 md:grid">
+          <Link
+            href="/dashboard"
+            aria-current="page"
+            className="flex h-9 items-center gap-2.5 rounded-md px-3 text-sm font-medium text-subtle transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary-tint aria-[current=page]:text-primary"
+          >
+            <Grid size={18} className="shrink-0" />
+            <span>Overview</span>
+          </Link>
+        </nav>
+
+        <div className="ml-auto flex items-center gap-2 md:mt-auto md:ml-0 md:grid">
+          {/* <ChangePasswordDialog /> */}
+          {/* Endpoint 5 (logout) replaces this link */}
+          <Link
+            href="/login"
+            className="inline-flex h-8 items-center justify-center rounded-md px-2.5 text-xs font-medium text-subtle transition-colors hover:bg-muted hover:text-foreground"
+          >
+            Sign out
+          </Link>
+        </div>
+      </aside>
+
+      <div className="flex min-h-0 min-w-0 flex-col md:h-full md:overflow-hidden">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-4 md:px-6">
+          <span className="text-sm font-medium text-subtle">Admin</span>
+          <div className="flex min-w-0 items-center gap-2.5 text-sm">
+            <ThemeToggle />
+            <span
+              aria-hidden="true"
+              className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-on-primary"
+            >
+              {initials(admin.fullName)}
+            </span>
+            <span className="truncate font-medium text-foreground">
+              {admin.fullName}
+            </span>
+          </div>
+        </header>
+
+        <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
+          <div className="mx-auto grid w-full max-w-[1200px] gap-6">
+            {children}
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}
+
+export default DashboardLayout

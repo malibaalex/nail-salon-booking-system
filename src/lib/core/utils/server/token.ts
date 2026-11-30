@@ -22,10 +22,11 @@ const sign = (
   expiresInSeconds: number,
   jti?: string,
 ) => {
+  const nowSeconds = Math.floor(Date.now() / 1000)
   const jwt = new SignJWT(payload)
     .setProtectedHeader({ alg: ALG })
-    .setIssuedAt()
-    .setExpirationTime(`${expiresInSeconds}`)
+    .setIssuedAt(nowSeconds)
+    .setExpirationTime(nowSeconds + expiresInSeconds)
 
   if (jti) jwt.setJti(jti)
 

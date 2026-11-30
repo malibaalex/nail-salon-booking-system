@@ -1,4 +1,3 @@
-import z from "zod"
 import { IdSchema, IdParamSchema } from "./validator-id"
 import { AuthSchema } from "./validator-auth"
 import { UserSchema } from "./validator-user"
