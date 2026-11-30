@@ -3,7 +3,7 @@
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/context/api"
-import LoginForm from "./components/login"
+import LoginForm from "./_components/login"
 
 const LoginPage = () => {
   const { admin, initialized } = useAuth()

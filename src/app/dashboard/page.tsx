@@ -4,8 +4,10 @@ import { type ReactNode, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/context/api"
-import { Asterisk, Grid } from "@/components/ui/icons"
+import { Grid } from "@/components/ui/icons"
 import ThemeToggle from "@/components/ui/theme-toggle"
+import ChangePasswordDialog from "./_components/change-password-dialog"
+import SignOutButton from "./_components/signout-button"
 
 const initials = (name: string) =>
   name
@@ -37,10 +39,18 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
   return (
     <div className="grid min-h-dvh bg-background text-foreground md:h-dvh md:max-h-dvh md:grid-cols-[240px_minmax(0,1fr)] md:overflow-hidden">
       <aside className="flex flex-wrap items-center gap-3 border-b border-line bg-surface p-3 md:h-full md:flex-col md:flex-nowrap md:items-stretch md:gap-6 md:border-r md:border-b-0 md:px-4 md:py-5">
-        <div className="flex items-center gap-2 px-2 text-sm font-semibold text-foreground">
-          <Asterisk size={22} className="shrink-0 text-primary" />
-          <span className="truncate">Admin console</span>
-        </div>
+        <Link
+          href="/"
+          aria-label="Atelier Nails home"
+          className="flex w-fit shrink-0 flex-col items-center px-2"
+        >
+          <span className="text-xl font-semibold leading-none tracking-[0.14em] text-foreground">
+            ATELIER<span className="text-accent">.</span>
+          </span>
+          <span className="mt-1.5 text-[9px] font-medium leading-none tracking-[0.38em] text-subtle">
+            NAIL STUDIO
+          </span>
+        </Link>
 
         <nav aria-label="Main" className="flex gap-1 md:grid">
           <Link
@@ -54,14 +64,8 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 md:mt-auto md:ml-0 md:grid">
-          {/* <ChangePasswordDialog /> */}
-          {/* Endpoint 5 (logout) replaces this link */}
-          <Link
-            href="/login"
-            className="inline-flex h-8 items-center justify-center rounded-md px-2.5 text-xs font-medium text-subtle transition-colors hover:bg-muted hover:text-foreground"
-          >
-            Sign out
-          </Link>
+          <ChangePasswordDialog />
+          <SignOutButton />
         </div>
       </aside>
 

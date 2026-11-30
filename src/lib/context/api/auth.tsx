@@ -1,7 +1,22 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState } from "react"
-import { getMe, login, type SignInInput } from "@/lib/api/auth"
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
+import {
+  changePassword,
+  getMe,
+  login,
+  logout,
+  type ChangePasswordInput,
+  type SignInInput,
+} from "@/lib/api/auth"
+import { ApiError } from "@/lib/api"
 import { Admin } from "@/lib/types/user"
 
 type AuthContextType = {
@@ -9,6 +24,8 @@ type AuthContextType = {
   loading: boolean
   initialized: boolean
   login: (payload: SignInInput) => Promise<void>
+  logout: () => Promise<void>
+  changePassword: (payload: ChangePasswordInput) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | null>(null)
@@ -42,31 +59,61 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [])
 
-  const handleLogin = async (payload: SignInInput) => {
+  const handleLogin = useCallback(async (payload: SignInInput) => {
     setLoading(true)
     try {
       await login(payload)
-      const me = await getMe()
-      setAdmin(me)
-    } catch (error) {
-      throw error
+      setAdmin(await getMe())
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  return (
-    <AuthContext.Provider
-      value={{
-        admin,
-        loading,
-        initialized,
-        login: handleLogin,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const handleLogout = useCallback(async () => {
+    try {
+      await logout()
+    } finally {
+      // Clear local state even if the request fails (offline, expired, etc.)
+      setAdmin(null)
+    }
+  }, [])
+
+  const handleChangePassword = useCallback(
+    async (payload: ChangePasswordInput) => {
+      try {
+        // The server re-issues the session cookies on success, so no getMe() needed.
+        // Deliberately not toggling `loading`: it would unmount/flash the app shell.
+        await changePassword(payload)
+      } catch (error) {
+        // A wrong current password is a 400. A 401 here means the session is
+        // truly dead (the refresh retry already failed), so sign out locally.
+        if (error instanceof ApiError && error.status === 401) setAdmin(null)
+        throw error
+      }
+    },
+    [],
   )
+
+  const value = useMemo(
+    () => ({
+      admin,
+      loading,
+      initialized,
+      login: handleLogin,
+      logout: handleLogout,
+      changePassword: handleChangePassword,
+    }),
+    [
+      admin,
+      loading,
+      initialized,
+      handleLogin,
+      handleLogout,
+      handleChangePassword,
+    ],
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 export const useAuth = (): AuthContextType => {

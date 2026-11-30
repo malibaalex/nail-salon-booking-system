@@ -1,4 +1,4 @@
-import { Navbar } from "./components/layout/navbar"
+import Navbar from "./_components/layout/navbar"
 
 const HomePage = () => {
   return (
