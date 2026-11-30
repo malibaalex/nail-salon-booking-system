@@ -1,11 +1,14 @@
+import type { NextRequest } from "next/server"
 import { env } from "@/lib/core/utils/env/server"
 import {
   clearAuthCookies,
+  extractAccess,
   hashRefresh,
   setAccessCookie,
   setRefreshCookie,
   signAccess,
   signRefresh,
+  verifyAccess,
   verifyRefresh,
 } from "@/lib/core/utils/server"
 import type { RefreshTokenStore } from "./stores"
@@ -15,6 +18,14 @@ const refreshExpiry = () =>
 
 export class Session {
   constructor(private readonly tokens: RefreshTokenStore) {}
+
+  async getUserId(req: NextRequest): Promise<string | null> {
+    const extracted = extractAccess(req)
+    if (!extracted) return null
+
+    const claims = await verifyAccess(extracted.token)
+    return typeof claims?.sub === "string" ? claims.sub : null
+  }
 
   // Only called after the refresh token has been persisted
   private async setCookies(userId: string, email: string, refresh: string) {
