@@ -51,6 +51,8 @@ model Service {
   id              String  @id @default(cuid())
   name            String
   description     String?
+  imageUrl        String?
+  sortOrder       Int     @default(0)
   price           Decimal @db.Decimal(10, 2)
   currencyCode    String  @db.Char(3)
   durationMinutes Int
@@ -60,6 +62,8 @@ model Service {
 
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([isActive, sortOrder])
 }
 
 model Appointment {
