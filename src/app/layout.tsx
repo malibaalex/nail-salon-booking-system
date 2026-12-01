@@ -3,7 +3,6 @@ import { Inter } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/lib/context/client"
 import { AuthProvider } from "@/lib/context/api"
-import { ServicesProvider } from "@/lib/context/api/services"
 
 const inter = Inter({
   variable: "--font-inter",
@@ -20,9 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className={`${inter.variable}`}>
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
         <ThemeProvider>
-          <AuthProvider>
-            <ServicesProvider>{children}</ServicesProvider>
-          </AuthProvider>
+          <AuthProvider>{children}</AuthProvider>
         </ThemeProvider>
       </body>
     </html>
