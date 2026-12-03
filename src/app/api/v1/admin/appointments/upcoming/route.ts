@@ -4,7 +4,7 @@ import {
   withErrorHandling,
   withRateLimit,
 } from "@/lib/core/http/handlers/wrappers"
-import { Validators } from "../../_validators"
+import { Validators } from "../../../_validators"
 import { adminUpcomingAppointmentsController } from "./upcoming-controller"
 
 export const GET = withErrorHandling(
