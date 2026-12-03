@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/context/api"
 import { Grid } from "@/components/ui/icons"
 import ThemeToggle from "@/components/ui/theme-toggle"
+import AppointmentsSection from "./appointments/appointments-section"
 import ChangePasswordDialog from "./_components/change-password-dialog"
 import OverviewSection from "./_components/over-view-section"
 import SignOutButton from "./_components/signout-button"
@@ -22,6 +23,7 @@ const initials = (name: string) =>
 
 const NAV = [
   { id: "overview", label: "Overview", icon: Grid },
+  { id: "appointments", label: "Appointments", icon: Grid }, // swap for your own icon
   { id: "services", label: "Services", icon: Grid }, // swap for your own icon
 ] as const
 
@@ -102,7 +104,13 @@ const DashboardPage = () => {
 
         <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
           <div className="mx-auto grid w-full max-w-[1200px] gap-6">
-            {view === "services" ? <ServicesSection /> : <OverviewSection />}
+            {view === "services" ? (
+              <ServicesSection />
+            ) : view === "appointments" ? (
+              <AppointmentsSection />
+            ) : (
+              <OverviewSection />
+            )}
           </div>
         </main>
       </div>
