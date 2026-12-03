@@ -1,12 +1,16 @@
 import Navbar from "./_components/layout/navbar"
+import HeroSection from "./_components/sections/hero-section"
+import ServicesSection from "./_components/sections/services-section"
 
 const HomePage = () => {
   return (
     <>
       <Navbar />
-      <div className="mx-auto max-w-6xl px-6 py-12">
-        Remaining homepage sections will go here
-      </div>
+
+      <main>
+        <HeroSection />
+        <ServicesSection />
+      </main>
     </>
   )
 }
