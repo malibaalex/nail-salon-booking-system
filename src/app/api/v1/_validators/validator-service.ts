@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { Pagination } from "./validator-pagination"
 
 // Decimal as a string avoids float rounding; max 8 digits + 2 decimals (Decimal(10,2))
 const price = z
@@ -24,11 +25,6 @@ const base = z.object({
     .min(5)
     .max(24 * 60),
   isActive: z.boolean(),
-})
-
-const Pagination = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(50).default(20),
 })
 
 export const ServiceSchema = {
