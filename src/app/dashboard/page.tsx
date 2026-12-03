@@ -1,13 +1,15 @@
 "use client"
 
-import { type ReactNode, useEffect } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/context/api"
 import { Grid } from "@/components/ui/icons"
 import ThemeToggle from "@/components/ui/theme-toggle"
 import ChangePasswordDialog from "./_components/change-password-dialog"
+import OverviewSection from "./_components/over-view-section"
 import SignOutButton from "./_components/signout-button"
+import ServicesSection from "./services/services-section"
 
 const initials = (name: string) =>
   name
@@ -18,9 +20,17 @@ const initials = (name: string) =>
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("")
 
-const DashboardLayout = ({ children }: { children: ReactNode }) => {
+const NAV = [
+  { id: "overview", label: "Overview", icon: Grid },
+  { id: "services", label: "Services", icon: Grid }, // swap for your own icon
+] as const
+
+type View = (typeof NAV)[number]["id"]
+
+const DashboardPage = () => {
   const { admin, initialized } = useAuth()
   const router = useRouter()
+  const [view, setView] = useState<View>("overview")
 
   useEffect(() => {
     if (initialized && !admin) {
@@ -53,14 +63,18 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
         </Link>
 
         <nav aria-label="Main" className="flex gap-1 md:grid">
-          <Link
-            href="/dashboard"
-            aria-current="page"
-            className="flex h-9 items-center gap-2.5 rounded-md px-3 text-sm font-medium text-subtle transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary-tint aria-[current=page]:text-primary"
-          >
-            <Grid size={18} className="shrink-0" />
-            <span>Overview</span>
-          </Link>
+          {NAV.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setView(id)}
+              aria-current={view === id ? "page" : undefined}
+              className="flex h-9 items-center gap-2.5 rounded-md px-3 text-sm font-medium text-subtle transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary-tint aria-[current=page]:text-primary"
+            >
+              <Icon size={18} className="shrink-0" />
+              <span>{label}</span>
+            </button>
+          ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-2 md:mt-auto md:ml-0 md:grid">
@@ -88,7 +102,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
 
         <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
           <div className="mx-auto grid w-full max-w-[1200px] gap-6">
-            {children}
+            {view === "services" ? <ServicesSection /> : <OverviewSection />}
           </div>
         </main>
       </div>
@@ -96,4 +110,4 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
   )
 }
 
-export default DashboardLayout
+export default DashboardPage

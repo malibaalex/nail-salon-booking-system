@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-const IdSchema = z.uuid()
-const IdParamSchema = z.object({ id: z.uuid() })
+const IdSchema = z.string().min(1)
+const IdParamSchema = z.object({ id: IdSchema })
 
 export { IdSchema, IdParamSchema }
