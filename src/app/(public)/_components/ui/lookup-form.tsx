@@ -4,11 +4,12 @@ import { useState } from "react"
 import { ApiError } from "@/lib/api"
 import { lookupAppointment } from "@/lib/api/appointments"
 import type { PublicAppointment } from "@/lib/types/appointment"
+import Button from "@/components/ui/button"
 
 const field =
   "h-11 w-full border border-line bg-surface px-3 text-sm text-foreground"
 
-const LookupForm = () => {
+const LookupForm = ({ onClose }: { onClose: () => void }) => {
   const [reference, setReference] = useState("")
   const [contact, setContact] = useState("")
   const [loading, setLoading] = useState(false)
@@ -33,7 +34,7 @@ const LookupForm = () => {
 
   return (
     <>
-      <form onSubmit={onSubmit} className="mt-8 grid gap-4">
+      <form onSubmit={onSubmit} className="grid gap-4">
         <input
           required
           placeholder="Reference, e.g. APT-AB12-CD34"
@@ -50,24 +51,27 @@ const LookupForm = () => {
         />
 
         {error && (
-          <p className="border border-danger bg-danger-tint px-4 py-3 text-sm text-danger">
+          <p
+            role="alert"
+            className="border border-danger bg-danger-tint px-4 py-3 text-sm text-danger"
+          >
             {error}
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-primary px-7 py-3.5 text-sm font-medium text-on-primary hover:bg-primary-hover disabled:opacity-50"
-        >
+        <Button type="submit" disabled={loading} className="w-full">
           {loading ? "Checking…" : "Check status"}
-        </button>
+        </Button>
       </form>
 
       {result && (
-        <div className="mt-8 border border-line bg-surface p-6">
-          <p className="font-mono text-lg">{result.reference}</p>
-          <p className="mt-1 text-sm font-medium">{result.status}</p>
+        <div className="mt-6 border border-line bg-surface p-5">
+          <p className="font-mono text-lg text-foreground">
+            {result.reference}
+          </p>
+          <p className="mt-1 text-sm font-medium text-foreground">
+            {result.status}
+          </p>
           <dl className="mt-4 grid gap-1 text-sm">
             <div className="flex justify-between">
               <dt className="text-subtle">Service</dt>
@@ -82,6 +86,11 @@ const LookupForm = () => {
               <dd>{new Date(result.endsAt).toLocaleString()}</dd>
             </div>
           </dl>
+          <div className="mt-5 flex justify-end">
+            <Button variant="ghost" onClick={onClose} type="button">
+              Close
+            </Button>
+          </div>
         </div>
       )}
     </>

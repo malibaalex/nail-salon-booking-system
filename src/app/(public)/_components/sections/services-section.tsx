@@ -1,16 +1,14 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePublicServices } from "@/lib/hooks/use-public-service"
+import BookingDialog from "../ui/booking-dialog"
 
 const formatPrice = (price: string, currencyCode: string) => {
   const amount = Number(price)
-
-  if (!Number.isFinite(amount)) {
-    return `${currencyCode} ${price}`
-  }
-
+  if (!Number.isFinite(amount)) return `${currencyCode} ${price}`
   return new Intl.NumberFormat(undefined, {
     style: "currency",
     currency: currencyCode,
@@ -20,12 +18,10 @@ const formatPrice = (price: string, currencyCode: string) => {
 
 const formatDuration = (minutes: number) => {
   const hours = Math.floor(minutes / 60)
-  const remainingMinutes = minutes % 60
-
+  const remaining = minutes % 60
   if (hours === 0) return `${minutes} min`
-  if (remainingMinutes === 0) return `${hours} hr`
-
-  return `${hours} hr ${remainingMinutes} min`
+  if (remaining === 0) return `${hours} hr`
+  return `${hours} hr ${remaining} min`
 }
 
 const ServicesSection = () => {
@@ -33,6 +29,9 @@ const ServicesSection = () => {
     page: 1,
     pageSize: 6,
   })
+
+  // Which service (if any) is being booked. null = dialog closed.
+  const [bookingServiceId, setBookingServiceId] = useState<string | null>(null)
 
   return (
     <section id="services" className="bg-muted/30 px-5 py-24 sm:px-8 lg:px-12">
@@ -42,17 +41,14 @@ const ServicesSection = () => {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               What we offer
             </p>
-
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <h2 className="mt-3 font-display text-3xl tracking-tight text-foreground sm:text-4xl">
               Services designed around you
             </h2>
-
             <p className="mt-4 max-w-lg text-sm leading-7 text-subtle sm:text-base">
               Discover our treatments and find the perfect service for your next
               moment of self-care.
             </p>
           </div>
-
           <Link
             href="/services"
             className="w-fit text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-accent"
@@ -63,8 +59,8 @@ const ServicesSection = () => {
 
         {loading && (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="animate-pulse bg-surface">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="animate-pulse bg-surface">
                 <div className="aspect-[4/3] bg-muted" />
                 <div className="space-y-3 p-5">
                   <div className="h-5 w-2/3 bg-muted" />
@@ -121,7 +117,6 @@ const ServicesSection = () => {
                   <h3 className="text-lg font-semibold text-foreground">
                     {service.name}
                   </h3>
-
                   {service.description && (
                     <p className="mt-2 line-clamp-2 text-sm leading-6 text-subtle">
                       {service.description}
@@ -138,12 +133,13 @@ const ServicesSection = () => {
                       </p>
                     </div>
 
-                    <Link
-                      href={`/book?serviceId=${encodeURIComponent(service.id)}`}
+                    <button
+                      type="button"
+                      onClick={() => setBookingServiceId(service.id)}
                       className="text-sm font-medium text-accent transition-colors hover:text-primary"
                     >
                       Book now →
-                    </Link>
+                    </button>
                   </div>
                 </div>
               </article>
@@ -151,6 +147,12 @@ const ServicesSection = () => {
           </div>
         )}
       </div>
+
+      <BookingDialog
+        open={bookingServiceId !== null}
+        initialServiceId={bookingServiceId ?? ""}
+        onClose={() => setBookingServiceId(null)}
+      />
     </section>
   )
 }

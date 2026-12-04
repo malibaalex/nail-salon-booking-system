@@ -1,22 +1,34 @@
 "use client"
 
-import { useState } from "react"
-import Link from "next/link"
+import { useEffect, useState } from "react"
 import { ApiError } from "@/lib/api"
 import { submitAppointment } from "@/lib/api/appointments"
 import { usePublicServices } from "@/lib/hooks/use-public-service"
 import type { PublicAppointment } from "@/lib/types/appointment"
+import Button from "@/components/ui/button"
 
 const field =
   "h-11 w-full border border-line bg-surface px-3 text-sm text-foreground"
 
-// datetime-local wants "YYYY-MM-DDTHH:mm" in local time
-const minDateTime = () => {
-  const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-  return d.toISOString().slice(0, 16)
+// Local "YYYY-MM-DDTHH:mm" for the datetime-local min attribute.
+const nowLocalInputValue = () => {
+  const now = new Date()
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16)
 }
 
-const BookingForm = ({ initialServiceId }: { initialServiceId: string }) => {
+type BookingFormProps = {
+  initialServiceId: string
+  onClose: () => void
+  onSwitchToLookup: () => void
+}
+
+const BookingForm = ({
+  initialServiceId,
+  onClose,
+  onSwitchToLookup,
+}: BookingFormProps) => {
   const { services, loading } = usePublicServices({ page: 1, pageSize: 50 })
 
   const [serviceId, setServiceId] = useState(initialServiceId)
@@ -25,14 +37,24 @@ const BookingForm = ({ initialServiceId }: { initialServiceId: string }) => {
   const [customerEmail, setCustomerEmail] = useState("")
   const [startsAt, setStartsAt] = useState("")
 
+  // Computed on mount, refreshed each minute so the min never goes stale.
+  // Empty string on first paint → no min until the client knows the time.
+  const [minStartsAt, setMinStartsAt] = useState("")
+
+  useEffect(() => {
+    const update = () => setMinStartsAt(nowLocalInputValue())
+    update()
+    const id = setInterval(update, 60_000)
+    return () => clearInterval(id)
+  }, [])
+
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [created, setCreated] = useState<PublicAppointment | null>(null)
 
-  const date = new Date(startsAt)
-
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const date = new Date(startsAt)
     if (Number.isNaN(date.getTime())) {
       setError("Choose a valid date and time")
       return
@@ -59,13 +81,15 @@ const BookingForm = ({ initialServiceId }: { initialServiceId: string }) => {
 
   if (created) {
     return (
-      <div className="mt-8 border border-line bg-surface p-6">
-        <h2 className="text-lg font-semibold">Request received</h2>
+      <div>
+        <h3 className="text-lg font-semibold text-foreground">
+          Request received
+        </h3>
         <p className="mt-2 text-sm text-subtle">
           Keep your reference. You&apos;ll need it with your phone or email to
           check the status.
         </p>
-        <p className="mt-4 font-mono text-2xl tracking-wider">
+        <p className="mt-4 font-mono text-2xl tracking-wider text-foreground">
           {created.reference}
         </p>
         <dl className="mt-4 grid gap-1 text-sm">
@@ -82,18 +106,21 @@ const BookingForm = ({ initialServiceId }: { initialServiceId: string }) => {
             <dd>{created.status}</dd>
           </div>
         </dl>
-        <Link
-          href="/lookup"
-          className="mt-6 inline-block text-sm font-medium text-accent hover:text-primary"
-        >
-          Check appointment status →
-        </Link>
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <Button variant="ghost" onClick={onClose} type="button">
+            Close
+          </Button>
+          <Button onClick={onSwitchToLookup} type="button">
+            Check appointment status →
+          </Button>
+        </div>
       </div>
     )
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-8 grid gap-4">
+    <form onSubmit={onSubmit} className="grid gap-4">
       <select
         required
         value={serviceId}
@@ -138,25 +165,24 @@ const BookingForm = ({ initialServiceId }: { initialServiceId: string }) => {
       <input
         required
         type="datetime-local"
-        min={minDateTime()}
+        min={minStartsAt || undefined}
         value={startsAt}
         onChange={(e) => setStartsAt(e.target.value)}
         className={field}
       />
 
       {error && (
-        <p className="border border-danger bg-danger-tint px-4 py-3 text-sm text-danger">
+        <p
+          role="alert"
+          className="border border-danger bg-danger-tint px-4 py-3 text-sm text-danger"
+        >
           {error}
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="bg-primary px-7 py-3.5 text-sm font-medium text-on-primary hover:bg-primary-hover disabled:opacity-50"
-      >
+      <Button type="submit" disabled={submitting} className="w-full">
         {submitting ? "Submitting…" : "Request appointment"}
-      </button>
+      </Button>
     </form>
   )
 }
