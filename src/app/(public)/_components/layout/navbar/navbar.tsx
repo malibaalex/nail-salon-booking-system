@@ -255,10 +255,8 @@ const Navbar = () => {
           menuOpen ? "visible translate-x-0" : "invisible translate-x-full"
         }`}
       >
-        <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-line px-5">
-          <span className="font-serif text-lg font-medium tracking-tight text-foreground">
-            Menu<span className="text-accent">.</span>
-          </span>
+        <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-line px-4 sm:px-6">
+          <NavbarLogo onNavigate={handleNavigate} />
 
           <button
             ref={closeRef}
