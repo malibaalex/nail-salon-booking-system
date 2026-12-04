@@ -2,6 +2,9 @@ import Link from "next/link"
 import Navbar from "./_components/layout/navbar/navbar"
 import HeroSection from "./_components/sections/hero-section"
 import ServicesSection from "./_components/sections/services-section"
+import AboutSection from "./_components/sections/about-us-section"
+import Footer from "./_components/layout/footer"
+import ContactSection from "./_components/sections/contact-us-section"
 
 const BookingStatusSection = () => (
   <section className="bg-surface px-5 py-16 sm:px-8 lg:px-12">
@@ -43,6 +46,9 @@ const HomePage = () => {
         <HeroSection />
         <ServicesSection />
         <BookingStatusSection />
+        <AboutSection />
+        <ContactSection />
+        <Footer />
       </main>
     </>
   )

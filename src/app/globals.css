@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
-/* Dark mode is driven by data-theme on <html>, not by the OS media query */
+/* Dark mode is controlled by data-theme on <html> */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* ---------- Light theme tokens ---------- */
+/* ---------- Light theme ---------- */
 @theme static {
-  --color-background: #f5f3ff;
-  --color-foreground: #0b0b14;
-  --color-surface: #ffffff;
-  --color-muted: #e4e2f0;
+  --color-background: #f8f5f6;
+  --color-foreground: #211820;
+  --color-surface: #fffcfa;
+  --color-muted: #eee7eb;
 
-  /* Application and brand colors */
-  --color-primary: #4636ff;
+  /* Brand colors */
+  --color-primary: #70465e;
   --color-brand: var(--color-primary);
-  --color-secondary: #1e0f8f;
-  --color-accent: #b06cfa;
+  --color-secondary: #49313f;
+  --color-accent: #b57c98;
 
   /* Semantic colors */
   --color-on-primary: #ffffff;
@@ -23,19 +23,19 @@
   /* Derived roles */
   --color-subtle: color-mix(
     in srgb,
-    var(--color-foreground) 62%,
+    var(--color-foreground) 64%,
     var(--color-background)
   );
 
   --color-line: color-mix(
     in srgb,
-    var(--color-foreground) 16%,
+    var(--color-foreground) 13%,
     var(--color-surface)
   );
 
   --color-line-strong: color-mix(
     in srgb,
-    var(--color-foreground) 32%,
+    var(--color-foreground) 28%,
     var(--color-surface)
   );
 
@@ -47,7 +47,7 @@
 
   --color-primary-tint: color-mix(
     in srgb,
-    var(--color-primary) 12%,
+    var(--color-primary) 10%,
     var(--color-surface)
   );
 
@@ -64,33 +64,34 @@
   --font-brand: var(--font-cormorant), Georgia, serif;
 }
 
-/* ---------- Dark theme overrides ---------- */
+/* ---------- Dark theme ---------- */
 :root[data-theme="dark"] {
-  --color-background: #0d0c18;
-  --color-foreground: #f0effa;
-  --color-surface: #161426;
-  --color-muted: #272440;
+  --color-background: #151117;
+  --color-foreground: #f5eef2;
+  --color-surface: #201922;
+  --color-muted: #302631;
 
-  /* Application and brand colors */
-  --color-primary: #6f62ff;
+  /* Brand colors */
+  --color-primary: #895b73;
   --color-brand: var(--color-primary);
-  --color-secondary: #a99eff;
-  --color-accent: #c48bff;
+  --color-secondary: #c4a0b2;
+  --color-accent: #d5a2bb;
 
   /* Semantic colors */
+  --color-on-primary: #ffffff;
   --color-danger: #ff8a80;
 }
 
-/* ---------- Theme metadata (documentation only) ---------- */
+/* ---------- Theme metadata ---------- */
 :root {
   --meta-base: light;
-  --meta-theme-base: modern-flat;
+  --meta-theme-base: modern-editorial;
   --meta-typography: modern;
   --meta-shape: rounded;
   --meta-size: balanced;
   --meta-spacing: balanced;
   --meta-border: soft;
-  --meta-elevation: none;
+  --meta-elevation: subtle;
   --meta-motion: snappy;
   --meta-material: solid;
 }
@@ -136,19 +137,14 @@
 @utility bg-hero {
   background:
     radial-gradient(
-      60% 55% at 25% 55%,
-      var(--color-secondary) 0%,
-      transparent 70%
+      65% 65% at 15% 50%,
+      color-mix(in srgb, var(--color-accent) 28%, transparent) 0%,
+      transparent 72%
     ),
     radial-gradient(
-      55% 50% at 85% 10%,
-      var(--color-accent) 0%,
-      transparent 70%
+      60% 65% at 90% 10%,
+      color-mix(in srgb, var(--color-secondary) 22%, transparent) 0%,
+      transparent 72%
     ),
-    radial-gradient(
-      70% 60% at 70% 80%,
-      color-mix(in srgb, var(--color-primary) 70%, #ffffff) 0%,
-      transparent 70%
-    ),
-    var(--color-primary);
+    var(--color-background);
 }
