@@ -1,4 +1,4 @@
-import Navbar from "../_components/layout/navbar"
+import Navbar from "../_components/layout/navbar/navbar"
 import LookupForm from "./_components/lookup-form"
 
 const LookupPage = () => (

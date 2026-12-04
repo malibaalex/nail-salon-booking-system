@@ -1,5 +1,5 @@
 import Link from "next/link"
-import Navbar from "./_components/layout/navbar"
+import Navbar from "./_components/layout/navbar/navbar"
 import HeroSection from "./_components/sections/hero-section"
 import ServicesSection from "./_components/sections/services-section"
 

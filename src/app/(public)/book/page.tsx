@@ -1,4 +1,4 @@
-import Navbar from "../_components/layout/navbar"
+import Navbar from "../_components/layout/navbar/navbar"
 import BookingForm from "./_components/booking-form"
 
 const BookPage = async ({
