@@ -9,6 +9,9 @@ type Props = {
   onTime: (t: string) => void
 }
 
+const label =
+  "mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-subtle"
+
 const ScheduleStep = ({
   durationMinutes,
   date,
@@ -16,11 +19,9 @@ const ScheduleStep = ({
   onDate,
   onTime,
 }: Props) => (
-  <div className="space-y-5">
+  <div className="space-y-4">
     <section>
-      <h3 className="mb-2 text-sm font-medium text-foreground">
-        Day <span className="font-normal text-subtle">· Monday to Friday</span>
-      </h3>
+      <h3 className={label}>Day · Monday to Friday</h3>
       <DateGrid
         durationMinutes={durationMinutes}
         value={date}
@@ -28,7 +29,7 @@ const ScheduleStep = ({
       />
     </section>
     <section>
-      <h3 className="mb-2 text-sm font-medium text-foreground">Time</h3>
+      <h3 className={label}>Time</h3>
       <TimeGrid
         date={date}
         durationMinutes={durationMinutes}

@@ -5,16 +5,16 @@
 
 /* ---------- Light theme ---------- */
 @theme static {
-  --color-background: #f8f5f6;
+  --color-background: #faf3ef; /* warm cream instead of grey-pink */
   --color-foreground: #211820;
-  --color-surface: #fffcfa;
-  --color-muted: #eee7eb;
+  --color-surface: #ffffff; /* pure white so cards and forms pop */
+  --color-muted: #f3e3e1; /* visibly blush, not grey */
 
   /* Brand colors */
-  --color-primary: #70465e;
+  --color-primary: #6b3f58; /* slightly deeper plum */
   --color-brand: var(--color-primary);
-  --color-secondary: #49313f;
-  --color-accent: #b57c98;
+  --color-secondary: #3f2736;
+  --color-accent: #9a5f7e; /* darker, so small text is readable */
 
   /* Semantic colors */
   --color-on-primary: #ffffff;

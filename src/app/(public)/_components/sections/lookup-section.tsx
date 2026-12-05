@@ -4,6 +4,7 @@ import { useState } from "react"
 import Dialog from "@/components/ui/dialog"
 import LookupForm from "@/components/ui/lookup-form"
 import LookupResult from "@/components/ui/lookup-result"
+import Reveal from "@/components/ui/reveal"
 import type { PublicAppointment } from "@/lib/types/appointment"
 
 const LookupSection = () => {
@@ -25,25 +26,29 @@ const LookupSection = () => {
       />
 
       <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2 md:items-center md:gap-16">
-        <div className="max-w-md">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            Already booked?
-          </p>
-          <h2 className="mt-3 font-display text-3xl tracking-tight text-foreground sm:text-4xl">
-            Check your appointment
-          </h2>
-          <p className="mt-4 text-sm leading-7 text-subtle sm:text-base">
-            Enter the reference we gave you and the phone or email you booked
-            with to see where your request stands.
-          </p>
-        </div>
-
-        <div className="overflow-hidden border border-line bg-surface shadow-xl shadow-primary/10">
-          <div className="h-1 bg-gradient-to-r from-primary via-accent to-primary" />
-          <div className="p-5 sm:p-8">
-            <LookupForm onResult={setResult} />
+        <Reveal>
+          <div className="max-w-md">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+              Already booked?
+            </p>
+            <h2 className="mt-3 font-brand text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
+              Check your appointment
+            </h2>
+            <p className="mt-4 text-sm leading-7 text-subtle sm:text-base">
+              Enter the reference we gave you and the phone or email you booked
+              with to see where your request stands.
+            </p>
           </div>
-        </div>
+        </Reveal>
+
+        <Reveal delay={300}>
+          <div className="overflow-hidden border border-line bg-surface shadow-xl shadow-primary/10">
+            <div className="h-1 bg-gradient-to-r from-primary via-accent to-primary" />
+            <div className="p-5 sm:p-8">
+              <LookupForm onResult={setResult} />
+            </div>
+          </div>
+        </Reveal>
       </div>
 
       <Dialog

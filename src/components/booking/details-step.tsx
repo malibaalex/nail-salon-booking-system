@@ -7,7 +7,7 @@ type Props = {
 }
 
 const inputClass =
-  "mt-1.5 h-12 w-full border border-line bg-surface px-3 text-base text-foreground outline-none focus:border-accent sm:text-sm"
+  "mt-1 h-11 w-full border border-line bg-surface px-3 text-base text-foreground outline-none focus:border-accent sm:text-sm"
 
 const DetailsStep = ({ value, onChange, onSubmit }: Props) => {
   const bind = (key: keyof Details) => ({
@@ -23,7 +23,7 @@ const DetailsStep = ({ value, onChange, onSubmit }: Props) => {
         e.preventDefault()
         onSubmit()
       }}
-      className="space-y-4"
+      className="space-y-3"
     >
       <label className="block text-sm font-medium text-foreground">
         Full name
@@ -34,6 +34,7 @@ const DetailsStep = ({ value, onChange, onSubmit }: Props) => {
           className={inputClass}
         />
       </label>
+
       <label className="block text-sm font-medium text-foreground">
         Phone
         <input
@@ -46,6 +47,7 @@ const DetailsStep = ({ value, onChange, onSubmit }: Props) => {
           className={inputClass}
         />
       </label>
+
       <label className="block text-sm font-medium text-foreground">
         Email <span className="font-normal text-subtle">(optional)</span>
         <input

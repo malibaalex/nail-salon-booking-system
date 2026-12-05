@@ -4,6 +4,7 @@ import { useState } from "react"
 import { usePublicServices } from "@/lib/hooks/use-public-service"
 import ServiceCard from "@/components/ui/service-card"
 import BookingDialog from "@/components/booking/booking-dialog"
+import Reveal from "@/components/ui/reveal"
 
 const PREVIEW_COUNT = 3
 
@@ -21,18 +22,20 @@ const ServicesSection = () => {
   return (
     <section id="services" className="bg-muted/30 px-5 py-24 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-12 max-w-xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            What we offer
-          </p>
-          <h2 className="mt-3 font-display text-3xl tracking-tight text-foreground sm:text-4xl">
-            Services designed around you
-          </h2>
-          <p className="mt-4 max-w-lg text-sm leading-7 text-subtle sm:text-base">
-            Discover our treatments and find the perfect service for your next
-            moment of self-care.
-          </p>
-        </div>
+        <Reveal>
+          <div className="mb-12 max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+              What we offer
+            </p>
+            <h2 className="mt-3 font-brand text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
+              Services designed around you
+            </h2>
+            <p className="mt-4 max-w-lg text-sm leading-7 text-subtle sm:text-base">
+              Discover our treatments and find the perfect service for your next
+              moment of self-care.
+            </p>
+          </div>
+        </Reveal>
 
         {loading && (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -68,26 +71,26 @@ const ServicesSection = () => {
 
         {!loading && !error && services.length > 0 && (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => (
-              <ServiceCard
-                key={service.id}
-                service={service}
-                onBook={setDialogServiceId}
-              />
+            {services.map((service, i) => (
+              <Reveal key={service.id} delay={i * 200}>
+                <ServiceCard service={service} onBook={setDialogServiceId} />
+              </Reveal>
             ))}
           </div>
         )}
 
         {showSeeMore && (
-          <div className="mt-10 text-center">
-            <button
-              type="button"
-              onClick={() => setDialogServiceId("")}
-              className="text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-accent"
-            >
-              See all services
-            </button>
-          </div>
+          <Reveal>
+            <div className="mt-10 text-center">
+              <button
+                type="button"
+                onClick={() => setDialogServiceId("")}
+                className="text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-accent"
+              >
+                See all services
+              </button>
+            </div>
+          </Reveal>
         )}
       </div>
 

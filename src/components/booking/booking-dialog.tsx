@@ -106,7 +106,7 @@ const BookingDialogContent = ({
   }
 
   const primaryClass =
-    "h-12 flex-1 bg-primary px-6 text-sm font-medium text-white transition-opacity disabled:opacity-40"
+    "h-11 flex-1 bg-primary px-6 text-sm font-medium text-white transition-opacity disabled:opacity-40"
 
   return (
     <div
@@ -118,20 +118,20 @@ const BookingDialogContent = ({
         aria-modal="true"
         aria-label="Book an appointment"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92svh] w-full max-w-lg flex-col overflow-hidden bg-background shadow-2xl"
+        className="flex max-h-[94svh] w-full max-w-lg flex-col overflow-hidden bg-background shadow-2xl"
       >
         {result ? (
           <BookingDone appointment={result} onClose={onClose} />
         ) : (
           <>
             {/* Header */}
-            <div className="border-b border-line px-5 pb-3 pt-4">
+            <div className="border-b border-line px-5 pb-3 pt-3.5">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
                     Step {stepIndex + 1} of {STEPS.length}
                   </p>
-                  <h2 className="mt-1 font-display text-xl text-foreground">
+                  <h2 className="mt-0.5 font-brand text-2xl font-medium leading-none text-foreground">
                     {TITLES[step]}
                   </h2>
                 </div>
@@ -139,7 +139,7 @@ const BookingDialogContent = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close"
-                  className="p-1 text-xl leading-none text-subtle hover:text-foreground"
+                  className="-mr-1 p-1 text-xl leading-none text-subtle hover:text-foreground"
                 >
                   ×
                 </button>
@@ -156,17 +156,18 @@ const BookingDialogContent = ({
               </div>
             </div>
 
-            {/* Body */}
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
-              {step !== "service" && selected && (
-                <ServiceSummary
-                  service={selected}
-                  onChange={
-                    step === "details" ? () => setStep("service") : undefined
-                  }
-                />
-              )}
+            {/* Selected service strip (steps 2 and 3) */}
+            {step !== "service" && selected && (
+              <ServiceSummary
+                service={selected}
+                onChange={
+                  step === "details" ? () => setStep("service") : undefined
+                }
+              />
+            )}
 
+            {/* Body (scrolls only as a safety net, e.g. keyboard open) */}
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
               {step === "service" && (
                 <ServicePicker
                   services={services}
@@ -200,7 +201,7 @@ const BookingDialogContent = ({
             </div>
 
             {/* Footer */}
-            <div className="border-t border-line px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+            <div className="border-t border-line px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
               {submitError && (
                 <p className="mb-2 text-sm text-red-600">{submitError}</p>
               )}
@@ -209,7 +210,7 @@ const BookingDialogContent = ({
                   <button
                     type="button"
                     onClick={() => setStep(STEPS[stepIndex - 1])}
-                    className="h-12 border border-line px-5 text-sm font-medium text-foreground hover:border-accent"
+                    className="h-11 border border-line px-5 text-sm font-medium text-foreground hover:border-accent"
                   >
                     Back
                   </button>
