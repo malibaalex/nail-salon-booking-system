@@ -1,18 +1,18 @@
 const details = [
   {
     label: "Visit",
-    value: "Plot 12, Kampala Road, Kampala, Uganda",
-    href: "https://maps.google.com/?q=Kampala+Road+Kampala",
+    value: "123 Your Street, Your City, Your Country",
+    // href: add a Google Maps link once you have the real address
   },
   {
     label: "Call",
-    value: "+256 700 000 000",
-    href: "tel:+256700000000",
+    value: "+000 000 000 000",
+    href: "tel:+000000000000",
   },
   {
     label: "Email",
-    value: "hello@ateliernails.com",
-    href: "mailto:hello@ateliernails.com",
+    value: "hello@example.com",
+    href: "mailto:hello@example.com",
   },
   {
     label: "Hours",
