@@ -1,10 +1,15 @@
 "use client"
 
 import { type FormEvent, useRef, useState } from "react"
+import { KeyIcon } from "@phosphor-icons/react"
 import { ApiError } from "@/lib/api"
 import { useAuth } from "@/lib/context/api"
 
-const MIN_LENGTH = 8 // keep in sync with UserSchema.ChangePassword
+const MIN_LENGTH = 8
+
+type ChangePasswordDialogProps = {
+  compact?: boolean
+}
 
 const inputClass =
   "h-10 w-full rounded-md border border-line bg-background px-3 text-sm text-foreground outline-none transition-colors focus:border-primary disabled:opacity-60"
@@ -19,7 +24,9 @@ const errorMessage = (error: unknown) => {
   return "Something went wrong. Please try again."
 }
 
-const ChangePasswordDialog = () => {
+const ChangePasswordDialog = ({
+  compact = false,
+}: ChangePasswordDialogProps) => {
   const { changePassword } = useAuth()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -55,6 +62,7 @@ const ChangePasswordDialog = () => {
 
     setError(null)
     setSubmitting(true)
+
     try {
       await changePassword({ currentPassword, newPassword })
       formRef.current?.reset()
@@ -71,9 +79,16 @@ const ChangePasswordDialog = () => {
       <button
         type="button"
         onClick={open}
-        className="inline-flex h-8 items-center justify-center rounded-md px-2.5 text-xs font-medium text-subtle transition-colors hover:bg-muted hover:text-foreground"
+        aria-label="Change password"
+        title="Change password"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-subtle transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-offset-2"
       >
-        Change password
+        <KeyIcon size={19} weight="regular" />
+        {compact ? (
+          <span className="hidden lg:inline">Password</span>
+        ) : (
+          "Change password"
+        )}
       </button>
 
       <dialog

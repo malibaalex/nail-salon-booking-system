@@ -14,11 +14,11 @@ const ServicesToolbar = ({ onCreate }: { onCreate: () => void }) => {
   const current = query.status ?? "all"
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div
         role="group"
         aria-label="Filter by status"
-        className="inline-flex rounded-md border border-line bg-surface p-0.5"
+        className="flex max-w-full items-center gap-1 overflow-x-auto rounded-md border border-line bg-surface p-1"
       >
         {FILTERS.map(({ value, label }) => (
           <button
@@ -26,14 +26,18 @@ const ServicesToolbar = ({ onCreate }: { onCreate: () => void }) => {
             type="button"
             aria-pressed={current === value}
             onClick={() => setQuery({ status: value })}
-            className="h-8 rounded px-3 text-sm font-medium text-subtle transition-colors hover:text-foreground aria-pressed:bg-primary-tint aria-pressed:text-primary"
+            className="h-9 shrink-0 rounded px-4 text-sm font-medium text-subtle transition-colors hover:text-foreground aria-pressed:bg-primary-tint aria-pressed:text-primary"
           >
             {label}
           </button>
         ))}
       </div>
 
-      <button type="button" onClick={onCreate} className={btn.primary}>
+      <button
+        type="button"
+        onClick={onCreate}
+        className={`${btn.primary} w-full sm:w-auto`}
+      >
         New service
       </button>
     </div>

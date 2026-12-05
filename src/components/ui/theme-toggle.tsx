@@ -1,15 +1,17 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
-import { Sun, Moon } from "./icons"
-import { Theme } from "@/lib/core/utils/client"
+import { SunIcon, MoonIcon } from "@phosphor-icons/react"
+import type { Theme } from "@/lib/core/utils/client"
 
 const subscribe = (callback: () => void) => {
   const observer = new MutationObserver(callback)
+
   observer.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"],
   })
+
   return () => observer.disconnect()
 }
 
@@ -23,7 +25,9 @@ const ThemeToggle = () => {
 
   const toggle = () => {
     const next: Theme = theme === "dark" ? "light" : "dark"
+
     document.documentElement.dataset.theme = next
+
     try {
       localStorage.setItem("theme", next)
     } catch {}
@@ -32,12 +36,17 @@ const ThemeToggle = () => {
   return (
     <button
       type="button"
-      onClick={toggle}
+      role="switch"
+      aria-checked={theme === "dark"}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-      className="grid size-10 place-items-center rounded-full border border-line-strong text-foreground transition-colors duration-200 hover:bg-muted"
+      onClick={toggle}
+      className="flex size-9 items-center justify-center rounded-lg text-subtle transition-colors duration-200 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
-      <Sun className="dark:hidden" />
-      <Moon className="hidden dark:block" />
+      {theme === "dark" ? (
+        <MoonIcon size={19} weight="regular" aria-hidden="true" />
+      ) : (
+        <SunIcon size={19} weight="regular" aria-hidden="true" />
+      )}
     </button>
   )
 }

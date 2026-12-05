@@ -17,12 +17,25 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined)
 
 const listeners = new Set<() => void>()
 
+const notifyListeners = () => {
+  listeners.forEach((listener) => listener())
+}
+
 const subscribe = (callback: () => void) => {
   listeners.add(callback)
-  window.addEventListener("storage", callback)
+
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key !== "theme" && event.key !== null) return
+
+    applyTheme(getStoredTheme())
+    callback()
+  }
+
+  window.addEventListener("storage", handleStorage)
+
   return () => {
     listeners.delete(callback)
-    window.removeEventListener("storage", callback)
+    window.removeEventListener("storage", handleStorage)
   }
 }
 
@@ -35,8 +48,9 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
   const toggleTheme = () => {
     const next: Theme = theme === "dark" ? "light" : "dark"
+
     applyTheme(next)
-    listeners.forEach((listener) => listener())
+    notifyListeners()
   }
 
   return (
@@ -48,8 +62,10 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
 export const useTheme = (): ThemeContextValue => {
   const context = useContext(ThemeContext)
+
   if (!context) {
     throw new Error("useTheme must be used within a ThemeProvider")
   }
+
   return context
 }

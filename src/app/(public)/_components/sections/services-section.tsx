@@ -1,70 +1,46 @@
 "use client"
 
-import Link from "next/link"
-import Image from "next/image"
+import { useState } from "react"
 import { usePublicServices } from "@/lib/hooks/use-public-service"
+import ServiceCard from "@/components/ui/service-card"
+import BookingDialog from "@/components/booking/booking-dialog"
+import Reveal from "@/components/ui/reveal"
 
-const formatPrice = (price: string, currencyCode: string) => {
-  const amount = Number(price)
-
-  if (!Number.isFinite(amount)) {
-    return `${currencyCode} ${price}`
-  }
-
-  return new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currencyCode,
-    maximumFractionDigits: 2,
-  }).format(amount)
-}
-
-const formatDuration = (minutes: number) => {
-  const hours = Math.floor(minutes / 60)
-  const remainingMinutes = minutes % 60
-
-  if (hours === 0) return `${minutes} min`
-  if (remainingMinutes === 0) return `${hours} hr`
-
-  return `${hours} hr ${remainingMinutes} min`
-}
+const PREVIEW_COUNT = 3
 
 const ServicesSection = () => {
   const { services, loading, error } = usePublicServices({
     page: 1,
-    pageSize: 6,
+    pageSize: PREVIEW_COUNT,
   })
+
+  // dialog: null = closed, "" = open at step 1, "<id>" = open at step 2
+  const [dialogServiceId, setDialogServiceId] = useState<string | null>(null)
+
+  const showSeeMore = !loading && !error && services.length >= PREVIEW_COUNT
 
   return (
     <section id="services" className="bg-muted/30 px-5 py-24 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-12 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-xl">
+        <Reveal>
+          <div className="mb-12 max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               What we offer
             </p>
-
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <h2 className="mt-3 font-brand text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
               Services designed around you
             </h2>
-
             <p className="mt-4 max-w-lg text-sm leading-7 text-subtle sm:text-base">
               Discover our treatments and find the perfect service for your next
               moment of self-care.
             </p>
           </div>
-
-          <Link
-            href="/services"
-            className="w-fit text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-accent"
-          >
-            View all services
-          </Link>
-        </div>
+        </Reveal>
 
         {loading && (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="animate-pulse bg-surface">
+            {Array.from({ length: PREVIEW_COUNT }).map((_, i) => (
+              <div key={i} className="animate-pulse bg-surface">
                 <div className="aspect-[4/3] bg-muted" />
                 <div className="space-y-3 p-5">
                   <div className="h-5 w-2/3 bg-muted" />
@@ -95,62 +71,34 @@ const ServicesSection = () => {
 
         {!loading && !error && services.length > 0 && (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => (
-              <article
-                key={service.id}
-                className="group overflow-hidden border border-line bg-surface transition-shadow hover:shadow-lg"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-                  {service.imageUrl ? (
-                    <Image
-                      src={service.imageUrl}
-                      alt={service.name}
-                      fill
-                      unoptimized
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="grid h-full place-items-center text-subtle">
-                      <span className="text-sm">Atelier Nail Studio</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-5">
-                  <h3 className="text-lg font-semibold text-foreground">
-                    {service.name}
-                  </h3>
-
-                  {service.description && (
-                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-subtle">
-                      {service.description}
-                    </p>
-                  )}
-
-                  <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
-                    <div>
-                      <p className="text-lg font-semibold text-foreground">
-                        {formatPrice(service.price, service.currencyCode)}
-                      </p>
-                      <p className="mt-1 text-xs text-subtle">
-                        {formatDuration(service.durationMinutes)}
-                      </p>
-                    </div>
-
-                    <Link
-                      href={`/book?serviceId=${encodeURIComponent(service.id)}`}
-                      className="text-sm font-medium text-accent transition-colors hover:text-primary"
-                    >
-                      Book now →
-                    </Link>
-                  </div>
-                </div>
-              </article>
+            {services.map((service, i) => (
+              <Reveal key={service.id} delay={i * 200}>
+                <ServiceCard service={service} onBook={setDialogServiceId} />
+              </Reveal>
             ))}
           </div>
         )}
+
+        {showSeeMore && (
+          <Reveal>
+            <div className="mt-10 text-center">
+              <button
+                type="button"
+                onClick={() => setDialogServiceId("")}
+                className="text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-accent"
+              >
+                See all services
+              </button>
+            </div>
+          </Reveal>
+        )}
       </div>
+
+      <BookingDialog
+        open={dialogServiceId !== null}
+        initialServiceId={dialogServiceId ?? ""}
+        onClose={() => setDialogServiceId(null)}
+      />
     </section>
   )
 }

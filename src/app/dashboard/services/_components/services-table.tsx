@@ -11,7 +11,7 @@ type Props = {
 }
 
 const th =
-  "px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-subtle"
+  "px-3 pb-1 text-left text-xs font-medium uppercase tracking-wide text-subtle"
 
 const ServicesTable = ({
   services,
@@ -22,14 +22,21 @@ const ServicesTable = ({
 }: Props) => (
   <div
     aria-busy={dimmed}
-    className={`overflow-x-auto rounded-lg border border-line bg-surface transition-opacity ${
-      dimmed ? "opacity-60" : ""
-    }`}
+    className={`min-w-0 transition-opacity ${dimmed ? "opacity-60" : ""}`}
   >
-    <table className="w-full min-w-[720px] border-collapse text-sm">
-      <thead className="border-b border-line">
+    <table className="w-full table-fixed border-separate border-spacing-y-2 text-sm">
+      <colgroup>
+        <col className="w-[8%]" />
+        <col className="w-[32%]" />
+        <col className="w-[16%]" />
+        <col className="w-[13%]" />
+        <col className="w-[12%]" />
+        <col className="w-[19%]" />
+      </colgroup>
+
+      <thead>
         <tr>
-          <th scope="col" className={`${th} w-16`}>
+          <th scope="col" className={th}>
             Order
           </th>
           <th scope="col" className={th}>
@@ -45,60 +52,85 @@ const ServicesTable = ({
             Status
           </th>
           <th scope="col" className={`${th} text-right`}>
-            <span className="sr-only">Actions</span>
+            Actions
           </th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-line">
-        {services.map((s) => (
-          <tr key={s.id}>
-            <td className="px-4 py-3 text-subtle tabular-nums">
-              {s.sortOrder}
-            </td>
-            <td className="max-w-[320px] px-4 py-3">
-              <p className="truncate font-medium text-foreground">{s.name}</p>
-              {s.description && (
-                <p className="truncate text-xs text-subtle">{s.description}</p>
-              )}
-            </td>
-            <td className="px-4 py-3 tabular-nums text-foreground">
-              {formatPrice(s.price, s.currencyCode)}
-            </td>
-            <td className="px-4 py-3 tabular-nums text-foreground">
-              {formatDuration(s.durationMinutes)}
-            </td>
-            <td className="px-4 py-3">
-              <span
-                className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium ${
-                  s.isActive
-                    ? "bg-primary-tint text-primary"
-                    : "bg-muted text-subtle"
-                }`}
-              >
-                {s.isActive ? "Active" : "Inactive"}
-              </span>
-            </td>
-            <td className="px-4 py-3">
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => onEdit(s)}
-                  className={btn.ghost}
+
+      <tbody>
+        {services.map((service) => {
+          const busy = busyId === service.id
+
+          return (
+            <tr key={service.id} className="align-middle">
+              <td className="rounded-l-xl border-y border-l border-line bg-surface px-3 py-4 text-xs tabular-nums text-subtle">
+                {service.sortOrder}
+              </td>
+
+              <td className="border-y border-line bg-surface px-3 py-4">
+                <p className="break-words font-semibold text-foreground">
+                  {service.name}
+                </p>
+                {service.description && (
+                  <p className="mt-1 line-clamp-2 break-words text-xs leading-5 text-subtle">
+                    {service.description}
+                  </p>
+                )}
+              </td>
+
+              <td className="border-y border-line bg-surface px-3 py-4 font-semibold tabular-nums text-foreground">
+                <span className="break-words">
+                  {formatPrice(service.price, service.currencyCode)}
+                </span>
+              </td>
+
+              <td className="border-y border-line bg-surface px-3 py-4 text-foreground">
+                {formatDuration(service.durationMinutes)}
+              </td>
+
+              <td className="border-y border-line bg-surface px-3 py-4">
+                <span
+                  className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                    service.isActive
+                      ? "bg-primary-tint text-primary"
+                      : "bg-muted text-subtle"
+                  }`}
                 >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  disabled={busyId === s.id}
-                  onClick={() => onToggle(s)}
-                  className={s.isActive ? btn.danger : btn.ghost}
-                >
-                  {s.isActive ? "Deactivate" : "Activate"}
-                </button>
-              </div>
-            </td>
-          </tr>
-        ))}
+                  {service.isActive ? "Active" : "Inactive"}
+                </span>
+              </td>
+
+              <td className="rounded-r-xl border-y border-r border-line bg-surface px-3 py-4">
+                <div className="flex flex-wrap justify-end gap-1">
+                  <button
+                    type="button"
+                    onClick={() => onEdit(service)}
+                    className={`${btn.ghost} h-8 px-2.5 text-xs`}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onToggle(service)}
+                    className={`h-8 rounded-lg px-2.5 text-xs font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 ${
+                      service.isActive
+                        ? "text-danger hover:bg-danger-tint"
+                        : "text-primary hover:bg-primary-tint"
+                    }`}
+                  >
+                    {busy
+                      ? "Saving…"
+                      : service.isActive
+                        ? "Deactivate"
+                        : "Activate"}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )
+        })}
       </tbody>
     </table>
   </div>
