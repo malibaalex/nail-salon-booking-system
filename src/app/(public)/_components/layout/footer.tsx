@@ -3,9 +3,14 @@
 import type { MouseEvent } from "react"
 import { usePathname } from "next/navigation"
 
-import Button from "@/components/ui/button"
 import NavbarLogo from "./navbar/navbar-logo"
 import NavbarLinks from "./navbar/navbar-links"
+import HeroBookButton from "../ui/hero-btn-book"
+
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth"
 
 const date = new Date().getFullYear()
 
@@ -23,12 +28,7 @@ const Footer = () => {
 
     if (!id) {
       window.history.replaceState(null, "", "/")
-      window.scrollTo({
-        top: 0,
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-      })
+      window.scrollTo({ top: 0, behavior: scrollBehavior() })
       return
     }
 
@@ -37,21 +37,18 @@ const Footer = () => {
 
     window.history.pushState(null, "", `/#${id}`)
 
-    const nav = document.querySelector("header nav")
-    const offset = nav?.getBoundingClientRect().height ?? 0
+    const offset =
+      document.querySelector("header nav")?.getBoundingClientRect().height ?? 0
 
     window.scrollTo({
       top: target.getBoundingClientRect().top + window.scrollY - offset,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
+      behavior: scrollBehavior(),
     })
   }
 
   return (
     <footer className="border-t border-line bg-surface">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-        {/* Main footer */}
         <div className="grid gap-9 py-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="flex flex-col items-start gap-4">
             <NavbarLogo onNavigate={handleNavigate} />
@@ -68,36 +65,16 @@ const Footer = () => {
               onNavigate={handleNavigate}
             />
 
-            <Button href="/book" size="lg">
-              Book an appointment
-            </Button>
+            <HeroBookButton />
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="flex flex-col gap-2 border-t border-line py-5 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-t border-line py-5 text-xs text-subtle">
           <p>&copy; {date} Atelier Nails. All rights reserved.</p>
-
-          <LinkBackToTop onNavigate={handleNavigate} />
         </div>
       </div>
     </footer>
   )
 }
-
-const LinkBackToTop = ({
-  onNavigate,
-}: {
-  onNavigate: (event: MouseEvent<HTMLAnchorElement>, id: null) => void
-}) => (
-  // eslint-disable-next-line @next/next/no-html-link-for-pages
-  <a
-    href="/"
-    onClick={(event) => onNavigate(event, null)}
-    className="w-fit font-medium text-foreground transition-colors hover:text-primary"
-  >
-    Back to top ↑
-  </a>
-)
 
 export default Footer

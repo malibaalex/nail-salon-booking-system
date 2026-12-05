@@ -1,5 +1,3 @@
-import Link from "next/link"
-
 const principles = [
   {
     title: "Personal style",
@@ -20,7 +18,7 @@ const AboutSection = () => {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="bg-background px-5 py-14 sm:px-8 sm:py-20 lg:px-12 lg:py-24"
+      className="bg-hero px-5 py-14 sm:px-8 sm:py-20 lg:px-12 lg:py-24"
     >
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-7 lg:grid-cols-[1fr_0.85fr] lg:items-end lg:gap-20">
@@ -40,21 +38,11 @@ const AboutSection = () => {
           </div>
 
           {/* Brand philosophy */}
-          <div className="max-w-lg lg:pb-2">
-            <p className="text-sm leading-7 text-subtle sm:text-base">
-              At Atelier Nails, we see nail care as more than a finishing touch.
-              It is a chance to express your personal style, enjoy the little
-              details, and take a moment for yourself.
-            </p>
-
-            <Link
-              href="#services"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-accent"
-            >
-              Discover our services
-              <span aria-hidden="true">→</span>
-            </Link>
-          </div>
+          <p className="max-w-lg text-sm leading-7 text-subtle sm:text-base lg:pb-2">
+            At Atelier Nails, we see nail care as more than a finishing touch.
+            It is a chance to express your personal style, enjoy the little
+            details, and take a moment for yourself.
+          </p>
         </div>
 
         {/* Studio principles */}
