@@ -1,5 +1,4 @@
 import Image from "next/image"
-import Link from "next/link"
 import HeroBookButton from "../ui/hero-btn-book"
 
 const HeroSection = () => {
@@ -38,15 +37,8 @@ const HeroSection = () => {
               Professional nail care in a space designed around you.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="mt-6">
               <HeroBookButton />
-
-              <Link
-                href="#services"
-                className="text-sm font-semibold text-white underline underline-offset-4 transition-colors hover:text-[#E6C9E4] lg:text-foreground lg:hover:text-primary"
-              >
-                Explore services
-              </Link>
             </div>
           </div>
         </div>
