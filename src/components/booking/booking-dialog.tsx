@@ -9,6 +9,8 @@ import DetailsStep, { type Details } from "./details-step"
 import ScheduleStep from "./schedule-step"
 import ServicePicker from "./service-picker"
 import ServiceSummary from "./service-summary"
+import { submitAppointment } from "@/lib/api/appointments"
+import { ApiError } from "@/lib/api"
 
 type Props = { open: boolean; initialServiceId: string; onClose: () => void }
 type Step = "service" | "details" | "schedule"
@@ -80,26 +82,21 @@ const BookingDialogContent = ({
     setSubmitting(true)
     setSubmitError(null)
     try {
-      const res = await fetch("/api/appointments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      setResult(
+        await submitAppointment({
           serviceId: selected.id,
           customerName: details.name.trim(),
           customerPhone: details.phone.trim(),
-          customerEmail: details.email.trim() || null,
+          customerEmail: details.email.trim() || undefined,
           startsAt: toStartsAt(date, time),
         }),
-      })
-      if (!res.ok) {
-        const body = await res.json().catch(() => null)
-        throw new Error(
-          body?.error ?? "Could not send your request. Please try again.",
-        )
-      }
-      setResult(await res.json())
+      )
     } catch (e) {
-      setSubmitError(e instanceof Error ? e.message : "Something went wrong.")
+      setSubmitError(
+        e instanceof ApiError
+          ? e.message
+          : "Could not send your request. Please try again.",
+      )
     } finally {
       setSubmitting(false)
     }

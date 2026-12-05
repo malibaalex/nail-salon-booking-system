@@ -1,4 +1,5 @@
 import Button from "@/components/ui/button"
+import CopyButton from "@/components/ui/copy-button"
 import { formatStartsAt, STUDIO_TZ } from "@/lib/core/utils/client/book-rule"
 import type {
   AppointmentStatus,
@@ -41,10 +42,15 @@ const LookupResult = ({ appointment, onClose }: Props) => {
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
-        <p className="font-mono text-lg text-foreground">
-          {appointment.reference}
-        </p>
-        <span className={`px-3 py-1 text-xs font-semibold ${status.badge}`}>
+        <div className="flex min-w-0 items-center gap-3">
+          <p className="select-all truncate font-mono text-lg text-foreground">
+            {appointment.reference}
+          </p>
+          <CopyButton value={appointment.reference} />
+        </div>
+        <span
+          className={`shrink-0 px-3 py-1 text-xs font-semibold ${status.badge}`}
+        >
           {status.label}
         </span>
       </div>
