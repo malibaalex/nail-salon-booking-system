@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { ApiError } from "@/lib/api"
 import { useAuth } from "@/lib/context/api"
 import { AuthSchema } from "@/app/api/v1/_validators/validator-auth"
-import { Eye, EyeOff } from "@/components/ui/icons"
+import { EyeIcon, EyeClosedIcon } from "@phosphor-icons/react"
 
 type FieldErrors = {
   email?: string
@@ -155,9 +155,9 @@ const LoginForm = () => {
               className="absolute inset-y-0 right-2 my-auto grid size-9 place-items-center rounded-md text-subtle transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50"
             >
               {show ? (
-                <EyeOff size={18} strokeWidth={1.8} />
+                <EyeClosedIcon size={18} strokeWidth={1.8} />
               ) : (
-                <Eye size={18} strokeWidth={1.8} />
+                <EyeIcon size={18} strokeWidth={1.8} />
               )}
             </button>
           </div>

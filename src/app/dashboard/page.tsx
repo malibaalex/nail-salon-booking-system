@@ -4,30 +4,21 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/context/api"
-import { Grid } from "@/components/ui/icons"
 import ThemeToggle from "@/components/ui/theme-toggle"
+
 import AppointmentsSection from "./appointments/appointments-section"
-import ChangePasswordDialog from "./_components/change-password-dialog"
-import OverviewSection from "./_components/over-view-section"
-import SignOutButton from "./_components/signout-button"
 import ServicesSection from "./services/services-section"
+import OverviewSection from "./_components/over-view-section"
 
-const initials = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("")
+import ChangePasswordDialog from "./_components/change-password-dialog"
+import SignOutButton from "./_components/signout-button"
 
-const NAV = [
-  { id: "overview", label: "Overview", icon: Grid },
-  { id: "appointments", label: "Appointments", icon: Grid }, // swap for your own icon
-  { id: "services", label: "Services", icon: Grid }, // swap for your own icon
-] as const
-
-type View = (typeof NAV)[number]["id"]
+import {
+  DesktopNavigation,
+  TabletNavigation,
+  MobileNavigation,
+  type View,
+} from "./_components/dashboard-navigation"
 
 const DashboardPage = () => {
   const { admin, initialized } = useAuth()
@@ -42,68 +33,72 @@ const DashboardPage = () => {
 
   if (!initialized || !admin) {
     return (
-      <div className="grid h-dvh max-h-dvh place-items-center overflow-hidden bg-background text-sm text-subtle">
+      <div className="grid min-h-dvh place-items-center bg-background text-sm text-subtle">
         Loading…
       </div>
     )
   }
 
+  const currentLabel =
+    view === "appointments"
+      ? "Bookings"
+      : view === "services"
+        ? "Services"
+        : "Overview"
+
   return (
-    <div className="grid min-h-dvh bg-background text-foreground md:h-dvh md:max-h-dvh md:grid-cols-[240px_minmax(0,1fr)] md:overflow-hidden">
-      <aside className="flex flex-wrap items-center gap-3 border-b border-line bg-surface p-3 md:h-full md:flex-col md:flex-nowrap md:items-stretch md:gap-6 md:border-r md:border-b-0 md:px-4 md:py-5">
+    <div className="min-h-dvh bg-background text-foreground lg:grid lg:h-dvh lg:min-h-0 lg:grid-cols-[224px_minmax(0,1fr)] lg:overflow-hidden">
+      {/* Desktop sidebar */}
+      <aside className="hidden min-h-0 border-r border-line bg-surface px-4 py-6 lg:flex lg:flex-col">
         <Link
           href="/"
           aria-label="Atelier Nails home"
-          className="flex w-fit shrink-0 flex-col items-center px-2"
+          className="mb-10 flex w-fit shrink-0 flex-col px-2"
         >
-          <span className="text-xl font-semibold leading-none tracking-[0.14em] text-foreground">
+          <span className="text-xl font-semibold leading-none tracking-[0.14em]">
             ATELIER<span className="text-accent">.</span>
           </span>
-          <span className="mt-1.5 text-[9px] font-medium leading-none tracking-[0.38em] text-subtle">
+          <span className="mt-1.5 text-[9px] font-medium tracking-[0.38em] text-subtle">
             NAIL STUDIO
           </span>
         </Link>
 
-        <nav aria-label="Main" className="flex gap-1 md:grid">
-          {NAV.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setView(id)}
-              aria-current={view === id ? "page" : undefined}
-              className="flex h-9 items-center gap-2.5 rounded-md px-3 text-sm font-medium text-subtle transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary-tint aria-[current=page]:text-primary"
-            >
-              <Icon size={18} className="shrink-0" />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="ml-auto flex items-center gap-2 md:mt-auto md:ml-0 md:grid">
-          <ChangePasswordDialog />
-          <SignOutButton />
-        </div>
+        <DesktopNavigation view={view} setView={setView} />
       </aside>
 
-      <div className="flex min-h-0 min-w-0 flex-col md:h-full md:overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-4 md:px-6">
-          <span className="text-sm font-medium text-subtle">Admin</span>
-          <div className="flex min-w-0 items-center gap-2.5 text-sm">
+      {/* Workspace */}
+      <div className="flex min-w-0 flex-col lg:h-dvh lg:min-h-0">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 md:px-5 lg:h-14 lg:px-6">
+          <Link
+            href="/"
+            aria-label="Atelier Nails home"
+            className="flex shrink-0 flex-col lg:hidden"
+          >
+            <span className="text-base font-semibold leading-none tracking-[0.12em]">
+              ATELIER<span className="text-accent">.</span>
+            </span>
+            <span className="mt-1 text-[8px] font-medium tracking-[0.3em] text-subtle">
+              NAIL STUDIO
+            </span>
+          </Link>
+
+          <TabletNavigation view={view} setView={setView} />
+
+          <span className="hidden text-sm font-semibold text-foreground lg:block">
+            {currentLabel}
+          </span>
+
+          <div className="ml-auto flex shrink-0 items-center gap-1">
             <ThemeToggle />
-            <span
-              aria-hidden="true"
-              className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-on-primary"
-            >
-              {initials(admin.fullName)}
-            </span>
-            <span className="truncate font-medium text-foreground">
-              {admin.fullName}
-            </span>
+            <ChangePasswordDialog compact />
+            <SignOutButton compact />
           </div>
         </header>
 
-        <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
-          <div className="mx-auto grid w-full max-w-[1200px] gap-6">
+        {/* Natural page scrolling on mobile/tablet.
+            One bounded scroll area on desktop. */}
+        <main className="min-w-0 flex-1 px-4 py-5 pb-28 md:px-6 md:py-6 md:pb-24 lg:min-h-0 lg:overflow-y-auto lg:pb-8">
+          <div className="mx-auto w-full max-w-[1200px]">
             {view === "services" ? (
               <ServicesSection />
             ) : view === "appointments" ? (
@@ -113,6 +108,8 @@ const DashboardPage = () => {
             )}
           </div>
         </main>
+
+        <MobileNavigation view={view} setView={setView} />
       </div>
     </div>
   )

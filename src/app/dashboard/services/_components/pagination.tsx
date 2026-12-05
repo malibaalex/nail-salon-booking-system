@@ -5,6 +5,7 @@ import { btn } from "./ui"
 
 const Pagination = () => {
   const { page, pageSize, total, totalPages, setQuery } = useServices()
+
   if (total === 0) return null
 
   const from = (page - 1) * pageSize + 1
@@ -13,12 +14,13 @@ const Pagination = () => {
   return (
     <nav
       aria-label="Pagination"
-      className="flex flex-wrap items-center justify-between gap-3 text-sm text-subtle"
+      className="flex flex-col gap-3 text-sm text-subtle sm:flex-row sm:items-center sm:justify-between"
     >
-      <p>
+      <p className="text-center sm:text-left">
         Showing {from}–{to} of {total}
       </p>
-      <div className="flex items-center gap-2">
+
+      <div className="flex items-center justify-between gap-2 sm:justify-end">
         <button
           type="button"
           disabled={page <= 1}
@@ -27,9 +29,11 @@ const Pagination = () => {
         >
           Previous
         </button>
-        <span className="tabular-nums">
+
+        <span className="whitespace-nowrap tabular-nums">
           Page {page} of {Math.max(totalPages, 1)}
         </span>
+
         <button
           type="button"
           disabled={page >= totalPages}
