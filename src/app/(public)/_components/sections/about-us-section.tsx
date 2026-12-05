@@ -48,7 +48,7 @@ const AboutSection = () => {
             </p>
 
             <Link
-              href="/services"
+              href="#services"
               className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-accent"
             >
               Discover our services

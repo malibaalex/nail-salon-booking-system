@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import Button from "@/components/ui/button"
+import HeroBookButton from "../ui/hero-btn-book"
 
 const HeroSection = () => {
   return (
@@ -15,7 +15,6 @@ const HeroSection = () => {
           sizes="100vw"
           className="object-cover object-[68%_center]"
         />
-
         <div className="absolute inset-0 bg-gradient-to-r from-[#211725]/85 via-[#211725]/45 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#211725]/75 via-transparent to-[#211725]/10" />
       </div>
@@ -40,13 +39,11 @@ const HeroSection = () => {
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Button href="/book" size="lg" className="h-11 px-6">
-                Book an appointment
-              </Button>
+              <HeroBookButton />
 
               <Link
                 href="#services"
-                className="text-sm font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+                className="text-sm font-semibold text-white underline underline-offset-4 transition-colors hover:text-[#E6C9E4] lg:text-foreground lg:hover:text-primary"
               >
                 Explore services
               </Link>

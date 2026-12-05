@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Dialog from "@/components/ui/dialog"
 import Button from "@/components/ui/button"
-import LookupForm from "../ui/lookup-form"
+import LookupForm from "../../../../components/ui/lookup-form"
 
 const LookupSection = () => {
   const [open, setOpen] = useState(false)
