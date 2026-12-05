@@ -3,7 +3,10 @@
 import "dotenv/config"
 import { defineConfig } from "prisma/config"
 
-const isProd = process.env.NODE_ENV === "production"
+// On Vercel, NODE_ENV is not set during `pnpm install` / postinstall,
+// but VERCEL=1 is always present. Use it to detect the deployed environment.
+const isVercel = Boolean(process.env.VERCEL)
+const isProd = process.env.NODE_ENV === "production" || isVercel
 
 const datasourceUrl = isProd
   ? process.env.DIRECT_URL
